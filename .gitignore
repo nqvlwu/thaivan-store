@@ -17,3 +17,4 @@ appsettings.*.json
 uploads/
 *.bak
 *.dump
+/HUONG-DAN-CAP-NHAT.txt

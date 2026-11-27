@@ -1,61 +1,136 @@
-# Hệ thống quản lý bán hàng đa kênh
+# thaivan-store
 
-Giai đoạn 1: trang quản trị (đăng nhập, sản phẩm, danh mục, tồn kho, đơn hàng Web, báo cáo doanh thu)
-+ API công khai cho web bán hàng (`GET /api/store/products`).
-Liên kết Shopee / TikTok Shop sẽ làm ở giai đoạn 2-3.
+Website bán hàng và hệ thống quản lý bán hàng đa kênh cho cửa hàng **Cơ Khí Thái Vạn** (phụ kiện và chăm sóc xe máy).
+
+*E-commerce storefront and admin dashboard built with ASP.NET Core 8, React and PostgreSQL.*
+
+## Ảnh chụp màn hình
+
+![Trang Tổng quan của phần quản lý (dữ liệu mẫu)](docs/images/tong-quan.jpg)
+
+*Trang Tổng quan trong phần quản lý, hiển thị bằng dữ liệu mẫu.*
+
+## Tính năng
+
+### Cửa hàng (khách hàng)
+
+- Xem sản phẩm theo danh mục, tìm kiếm có dấu hoặc không dấu, trang sản phẩm có nhiều phân loại, ảnh và video.
+- Khách chưa đăng nhập chỉ xem được. Thêm vào giỏ hàng và đặt hàng cần đăng nhập (tài khoản thường, Google hoặc Facebook).
+- Giỏ hàng có ô tích chọn: chỉ các sản phẩm đã chọn được đặt, phần còn lại giữ trong giỏ.
+- Sổ địa chỉ, phí vận chuyển tính theo khu vực, mã giảm giá (giảm theo %, theo số tiền hoặc giảm phí vận chuyển).
+- Thanh toán khi nhận hàng (COD), chuyển khoản bằng mã VietQR, quét mã QR ví (MoMo, ZaloPay, ShopeePay).
+- Chat với nhân viên và trợ lý tự động (trả lời giá, tồn kho, phí vận chuyển, mã giảm giá, tra cứu đơn hàng).
+- Chuông thông báo khi đơn hàng đổi trạng thái hoặc có mã giảm giá mới.
+- Banner quảng cáo ở trang chủ, giao diện dùng được trên điện thoại.
+
+### Trang quản lý (admin và staff)
+
+- **Tổng quan:** doanh thu, lợi nhuận, đơn hàng theo kênh bán và theo ngày, sản phẩm bán chạy.
+- **Đơn hàng, tin nhắn khách, trợ lý chat** (dạy thêm câu trả lời), **sản phẩm, danh mục, tồn kho**.
+- **Vận chuyển** (bảng phí theo khu vực), **thanh toán** (tài khoản nhận tiền, mã QR), **mã giảm giá**, **quảng cáo** (banner).
+- Hai vai trò: `admin` (toàn quyền) và `staff` (nhân viên).
+
+## Công nghệ
+
+| Phần | Công nghệ |
+| --- | --- |
+| Backend | ASP.NET Core 8 Web API, Entity Framework Core, Npgsql, xác thực JWT, mã hóa mật khẩu BCrypt |
+| Frontend | React, TypeScript, Vite |
+| Cơ sở dữ liệu | PostgreSQL 16 (tìm kiếm không dấu dùng `pg_trgm`) |
+
+## Cấu trúc thư mục
 
 ```
-database/   SQL schema (01, 02, 03) + docker-compose (tùy chọn)
-backend/    ASP.NET Core 8 Web API  (EF Core + Npgsql, JWT)
-frontend/   React + TypeScript + Vite (trang quản trị)
+backend/ShopApi/   API ASP.NET Core (Controllers, Services, Entities, Data)
+frontend/          React + TypeScript + Vite (src/pages, src/components)
+database/
+  init/            Script tạo bảng và dữ liệu nền, chạy theo số thứ tự
+  demo/            Script tạo và xóa dữ liệu mẫu cho trang Tổng quan
+  docker-compose.yml   PostgreSQL chạy bằng Docker (tùy chọn)
+docs/images/       Ảnh dùng trong README
 ```
 
-## Cần cài sẵn
-- PostgreSQL (bạn đã có), database `cokhithaivan` đã chạy `01_schema.sql`, `02_seed.sql`
-- .NET 8 SDK: https://dotnet.microsoft.com/download  (kiểm tra: `dotnet --version`)
-- Node.js 20+ (kiểm tra: `node -v`)
+## Chạy thử trên máy
 
-## Bước 1. Thêm bảng người dùng
-Mở pgAdmin > database `cokhithaivan` > Query Tool > mở và chạy `database/init/03_users.sql`.
+**Yêu cầu:** .NET 8 SDK, Node.js 18 trở lên, PostgreSQL 14 trở lên (hoặc Docker).
 
-## Bước 2. Chạy backend
-1. Mở `backend/ShopApi/appsettings.json`, sửa:
-   - `ConnectionStrings:Default` -> đổi `DOI_MAT_KHAU_POSTGRES` thành mật khẩu user `postgres` của bạn
-   - `Jwt:Key` -> đổi thành chuỗi ngẫu nhiên dài từ 32 ký tự
-2. Chạy:
-   ```bash
-   cd backend/ShopApi
-   dotnet run
-   ```
-3. Trình duyệt mở `http://localhost:5080/swagger` là API đã chạy.
-   Lần đầu API tự tạo tài khoản **admin / Admin@123** (đổi sau khi đăng nhập qua `POST /api/auth/change-password`).
+### 1. Cơ sở dữ liệu
 
-## Bước 3. Chạy frontend
-```bash
+**Cách A, đã cài PostgreSQL:** tạo database tên `cokhithaivan`, sau đó chạy lần lượt các file trong `database/init` theo số thứ tự (pgAdmin: Query Tool, mở file, bấm F5; hoặc `psql -f`). Script `01_schema.sql` tạo extension `pg_trgm` nên cần tài khoản có quyền tạo extension (ví dụ `postgres`). Số `04` và `11` bị bỏ trống, không cần chạy.
+
+**Cách B, dùng Docker:**
+
+```powershell
+cd database
+Copy-Item .env.example .env      # rồi mở .env và đổi mật khẩu
+docker compose up -d
+```
+
+Docker tự chạy các file trong `init/` ở lần đầu tạo dữ liệu. Chuỗi kết nối tương ứng:
+`Host=localhost;Port=5432;Database=cokhithaivan;Username=<POSTGRES_USER>;Password=<POSTGRES_PASSWORD>`.
+
+### 2. Backend
+
+```powershell
+cd backend/ShopApi
+Copy-Item appsettings.example.json appsettings.json   # rồi điền giá trị thật, xem mục Cấu hình
+dotnet run
+```
+
+API chạy ở http://localhost:5080, tài liệu API ở http://localhost:5080/swagger (chỉ bật ở môi trường Development). Lần chạy đầu tiên backend tự tạo tài khoản quản trị từ mục `Seed`.
+
+### 3. Frontend
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Mở `http://localhost:5173`, đăng nhập bằng `admin` / `Admin@123`.
 
-## Thử nhanh
-1. Danh mục: thêm vài danh mục.
-2. Sản phẩm: thêm sản phẩm, mỗi biến thể có SKU, giá vốn, giá bán, tồn đầu.
-3. Đơn hàng: "Tạo đơn (Web)" -> tồn kho tự trừ, hủy đơn thì tự hoàn kho.
-4. Tổng quan: doanh thu, lợi nhuận, theo kênh, sản phẩm bán chạy (số liệu tự cập nhật mỗi 5 phút
-   và ngay khi tạo/đổi trạng thái đơn; nút "Cập nhật số liệu" để tính lại thủ công).
+Mở http://localhost:5173. Vite chuyển các đường dẫn `/api` và `/uploads` về backend (cổng 5080). Nếu PowerShell chặn chạy script, dùng `npm.cmd` thay cho `npm`.
 
-## Lỗi thường gặp
-| Lỗi | Cách xử lý |
-|---|---|
-| `password authentication failed` | Sai mật khẩu trong `ConnectionStrings:Default` |
-| `relation "app_users" does not exist` | Chưa chạy `03_users.sql` |
-| `You must install or update .NET` | Cài .NET 8 SDK, hoặc đổi `TargetFramework` trong `ShopApi.csproj` thành bản bạn đang có (net9.0 / net10.0) |
-| Frontend báo lỗi mạng / 500 | Backend chưa chạy ở cổng 5080 |
-| Đăng nhập báo sai dù đúng | Đã có user `admin` từ trước với mật khẩu khác: xóa dòng trong bảng `app_users` rồi chạy lại API |
+### 4. Đăng nhập quản lý
 
-## Lộ trình tiếp theo
-- Web bán hàng cho khách (storefront React: danh sách sản phẩm, giỏ hàng, đặt hàng)
-- Kết nối Shopee, rồi TikTok Shop (worker kéo đơn, ánh xạ SKU, đối soát phí)
-- Import đơn từ file Excel/CSV của Seller Center
-- Dockerize backend + frontend
+Vào `/login`, đăng nhập bằng tài khoản `Seed` đã cấu hình, rồi chọn **Quản lý** ở đầu trang (hoặc mở `/admin`).
+
+## Cấu hình (`appsettings.json`)
+
+File `appsettings.json` chứa bí mật nên **không đưa lên Git**. Hãy sao chép từ `appsettings.example.json`.
+
+| Khóa | Ý nghĩa |
+| --- | --- |
+| `ConnectionStrings:Default` | Chuỗi kết nối PostgreSQL |
+| `Jwt:Key` | Khóa ký token, chuỗi ngẫu nhiên từ 32 ký tự, giữ bí mật |
+| `Jwt:ExpireMinutes` | Thời hạn đăng nhập tính bằng phút (mặc định 480) |
+| `Seed:AdminUsername`, `Seed:AdminPassword` | Tài khoản quản trị tạo ở lần chạy đầu. Hãy đặt mật khẩu mạnh |
+| `Cors:Origins` | Địa chỉ web được phép gọi API (khi phát triển: `http://localhost:5173`) |
+| `Auth:Google:ClientId` | Bật đăng nhập Google (để trống thì ẩn nút) |
+| `Auth:Facebook:AppId`, `Auth:Facebook:AppSecret` | Bật đăng nhập Facebook |
+| `Contact:Hotline`, `Contact:Zalo`, `Contact:Messenger` | Thông tin liên hệ hiện ở đầu trang và chân trang |
+| `Contact:ShopeeUrl`, `Contact:TikTokUrl`, `Contact:FacebookUrl` | Liên kết gian hàng và mạng xã hội ở chân trang (bắt đầu bằng `https://`) |
+| `Uploads:Path` | Thư mục lưu ảnh (mặc định `backend/uploads`) |
+
+## Sản phẩm và ảnh
+
+- Thêm sản phẩm, danh mục, phân loại và tồn kho trong trang quản lý.
+- Ảnh và video đặt trong `backend/uploads/products/<thư mục ảnh của sản phẩm>/`. Tên thư mục ảnh khai báo ở trang sản phẩm, chỉ gồm chữ, số, dấu chấm, gạch ngang và gạch dưới. Backend quét thư mục này mỗi lần khởi động.
+- Ảnh sắp theo tên file (`01`, `02`, `10`), ảnh đầu tiên là ảnh đại diện, video đứng sau ảnh. Định dạng nhận: `webp`, `jpg`, `jpeg`, `png`, `gif`, `avif`, `mp4`, `webm`.
+- Thư mục `uploads/` chứa ảnh và mã QR của cửa hàng nên **không đưa lên Git**.
+
+## Dữ liệu mẫu cho trang Tổng quan
+
+Sau khi đã có ít nhất một sản phẩm, chạy `database/demo/12_du_lieu_mau.sql` để tạo khoảng 590 đơn hàng giả (mã bắt đầu bằng `DEMO-`) của bốn kênh trong 90 ngày, giúp trang Tổng quan có số liệu. Tỉ lệ phí sàn và trạng thái đơn trong dữ liệu mẫu là giả định. Chạy `database/demo/13_xoa_du_lieu_mau.sql` để xóa sạch, đơn thật không bị ảnh hưởng.
+
+## Lưu ý khi triển khai thật
+
+- Không đưa `appsettings.json`, `.env` và `uploads/` lên Git (đã có trong `.gitignore`).
+- Đặt mật khẩu quản trị mạnh và `Jwt:Key` ngẫu nhiên.
+- Chạy bằng HTTPS và đặt `Cors:Origins` đúng tên miền.
+- Sao lưu database và thư mục `uploads/` định kỳ.
+
+## Chưa làm
+
+- Đóng gói Docker cho backend và frontend (hiện Docker chỉ có PostgreSQL).
+- Quên mật khẩu, trang chính sách (bảo mật, đổi trả), quản lý tài khoản nhân viên trong trang quản lý.
+- Kết nối Shopee, TikTok Shop, Lazada: cấu trúc dữ liệu và báo cáo đã có nhưng chưa có kết nối thật, số liệu các sàn hiện chỉ là dữ liệu mẫu.
+- Giới hạn số lần đăng nhập sai, kiểm thử tự động.

@@ -1,6 +1,0 @@
-CHUẨN BỊ GITHUB, BƯỚC 1: .gitignore VÀ CẤU HÌNH MẪU
-
-Giải nén vào D:\shop-system, chọn Replace (ghi đè .gitignore).
-- .gitignore mới chặn appsettings.json, thư mục uploads, file .env, node_modules...
-- appsettings.example.json là bản cấu hình MẪU không có bí mật, để đưa lên GitHub.
-File appsettings.json thật của bạn không bị đổi và không bị Git theo dõi.
