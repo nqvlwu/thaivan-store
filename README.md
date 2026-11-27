@@ -46,8 +46,11 @@ frontend/          React + TypeScript + Vite (src/pages, src/components)
 database/
   init/            Script tạo bảng và dữ liệu nền, chạy theo số thứ tự
   demo/            Script tạo và xóa dữ liệu mẫu cho trang Tổng quan
-  docker-compose.yml   PostgreSQL chạy bằng Docker (tùy chọn)
+  docker-compose.yml   Chỉ PostgreSQL (dùng khi phát triển)
 docs/images/       Ảnh dùng trong README
+docker-compose.yml Chạy cả hệ thống (database + backend + web) bằng Docker
+.env.example       Mẫu biến môi trường cho Docker
+.github/workflows/ GitHub Actions: tự build mỗi lần đẩy mã lên
 ```
 
 ## Chạy thử trên máy
@@ -93,6 +96,32 @@ Mở http://localhost:5173. Vite chuyển các đường dẫn `/api` và `/uplo
 
 Vào `/login`, đăng nhập bằng tài khoản `Seed` đã cấu hình, rồi chọn **Quản lý** ở đầu trang (hoặc mở `/admin`).
 
+## Chạy toàn bộ bằng Docker
+
+Cài Docker Desktop, rồi ở thư mục gốc của dự án:
+
+```powershell
+Copy-Item .env.example .env      # mở .env và điền mật khẩu database, JWT_KEY, ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+Lần đầu mất vài phút để tải và build. Xong thì mở http://localhost:8080 (đổi cổng bằng `WEB_PORT` trong `.env`) và đăng nhập quản lý bằng `ADMIN_USERNAME` và `ADMIN_PASSWORD`. Database tự tạo bảng ở lần chạy đầu. Dữ liệu và ảnh tải lên nằm trong hai ổ lưu trữ Docker (`pgdata`, `uploads`) nên không mất khi khởi động lại.
+
+Khi chạy thật (không phải Development), backend **từ chối khởi động** nếu `JWT_KEY` ngắn hơn 32 ký tự hoặc còn là giá trị mẫu, và **không tạo tài khoản admin** nếu `ADMIN_PASSWORD` ngắn hơn 10 ký tự hoặc là `Admin@123`.
+
+| Việc cần làm | Lệnh |
+| --- | --- |
+| Xem trạng thái (cột `STATUS` phải là `healthy`) | `docker compose ps` |
+| Xem nhật ký backend | `docker compose logs -f api` |
+| Kiểm tra backend nối được database | `docker compose exec api curl -s http://localhost:8080/health/db` |
+| Dừng, giữ nguyên dữ liệu | `docker compose down` |
+| Dừng và **xóa toàn bộ dữ liệu** | `docker compose down -v` |
+| Chạy thêm một file SQL mới | `docker compose exec db psql -U <POSTGRES_USER> -d <POSTGRES_DB> -f /docker-entrypoint-initdb.d/<tên file>.sql` |
+| Sao lưu database | `docker compose exec -T db pg_dump -U <POSTGRES_USER> -d <POSTGRES_DB> -f /tmp/backup.sql` rồi `docker compose cp db:/tmp/backup.sql ./backup.sql` |
+| Sao lưu ảnh tải lên | `docker compose cp api:/data/uploads ./uploads-backup` |
+
+Các file trong `database/init` chỉ tự chạy ở **lần đầu** tạo dữ liệu. File SQL thêm về sau phải chạy tay bằng lệnh `psql` ở bảng trên.
+
 ## Cấu hình (`appsettings.json`)
 
 File `appsettings.json` chứa bí mật nên **không đưa lên Git**. Hãy sao chép từ `appsettings.example.json`.
@@ -125,12 +154,12 @@ Sau khi đã có ít nhất một sản phẩm, chạy `database/demo/12_du_lieu
 
 - Không đưa `appsettings.json`, `.env` và `uploads/` lên Git (đã có trong `.gitignore`).
 - Đặt mật khẩu quản trị mạnh và `Jwt:Key` ngẫu nhiên.
-- Chạy bằng HTTPS và đặt `Cors:Origins` đúng tên miền.
+- Chạy bằng HTTPS (đặt Caddy hoặc Cloudflare phía trước) và đặt `PUBLIC_URL` / `Cors:Origins` đúng tên miền.
 - Sao lưu database và thư mục `uploads/` định kỳ.
 
 ## Chưa làm
 
-- Đóng gói Docker cho backend và frontend (hiện Docker chỉ có PostgreSQL).
+- HTTPS và tên miền sẵn trong Docker (hiện cần tự đặt Caddy hoặc Cloudflare phía trước), sao lưu tự động.
 - Quên mật khẩu, trang chính sách (bảo mật, đổi trả), quản lý tài khoản nhân viên trong trang quản lý.
 - Kết nối Shopee, TikTok Shop, Lazada: cấu trúc dữ liệu và báo cáo đã có nhưng chưa có kết nối thật, số liệu các sàn hiện chỉ là dữ liệu mẫu.
 - Giới hạn số lần đăng nhập sai, kiểm thử tự động.

@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+uploads/
+# file cấu hình chứa bí mật: KHÔNG đưa vào ảnh Docker (cấu hình truyền bằng biến môi trường)
+appsettings.json
+appsettings.*.json
+Dockerfile
+.dockerignore

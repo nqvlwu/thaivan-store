@@ -1,0 +1,65 @@
+# Chạy toàn bộ hệ thống (database + backend + web) bằng một lệnh:
+#   1) Copy-Item .env.example .env   rồi điền giá trị thật
+#   2) docker compose up -d --build
+#   3) mở http://localhost:8080
+name: thaivan-store
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cokhithaivan}
+      POSTGRES_USER: ${POSTGRES_USER:-shop_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Hãy đặt POSTGRES_PASSWORD trong file .env}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # các file .sql trong init/ tự chạy theo thứ tự tên, CHỈ ở lần đầu tạo dữ liệu
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # không mở cổng ra ngoài: chỉ backend trong mạng Docker truy cập được database
+
+  api:
+    build: ./backend/ShopApi
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-cokhithaivan};Username=${POSTGRES_USER:-shop_admin};Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?Hãy đặt JWT_KEY (chuỗi ngẫu nhiên từ 32 ký tự) trong file .env}
+      Jwt__Issuer: ShopApi
+      Seed__AdminUsername: ${ADMIN_USERNAME:-admin}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:?Hãy đặt ADMIN_PASSWORD (từ 10 ký tự) trong file .env}
+      Uploads__Path: /data/uploads
+      Cors__Origins__0: ${PUBLIC_URL:-http://localhost:8080}
+      Auth__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Auth__Facebook__AppId: ${FACEBOOK_APP_ID:-}
+      Auth__Facebook__AppSecret: ${FACEBOOK_APP_SECRET:-}
+      Contact__Hotline: ${CONTACT_HOTLINE:-}
+      Contact__Zalo: ${CONTACT_ZALO:-}
+      Contact__Messenger: ${CONTACT_MESSENGER:-}
+      Contact__ShopeeUrl: ${CONTACT_SHOPEE_URL:-}
+      Contact__TikTokUrl: ${CONTACT_TIKTOK_URL:-}
+      Contact__FacebookUrl: ${CONTACT_FACEBOOK_URL:-}
+    volumes:
+      - uploads:/data/uploads
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:
+  uploads:

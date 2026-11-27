@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -43,11 +44,25 @@ builder.Services.AddAuthorization();
 var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:5173"];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
 
+// ---- Chạy sau nginx/Caddy (Docker): tin các header X-Forwarded-* để biết đúng địa chỉ và giao thức của người dùng
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
+
+// Chạy thật (không phải Development): từ chối khóa ký token yếu hoặc còn là giá trị mẫu
+if (!app.Environment.IsDevelopment() && (jwtKey.Length < 32 || jwtKey.Contains("ĐIỀN")))
+    throw new InvalidOperationException("Jwt:Key phải là chuỗi ngẫu nhiên từ 32 ký tự trở lên và không được để giá trị mẫu.");
 
 // Mọi lỗi không xử lý được: ghi vào terminal và trả JSON để giao diện hiện lý do (chi tiết chỉ hiện khi chạy thử)
 app.UseExceptionHandler(errorApp => errorApp.Run(async ctx =>
@@ -81,6 +96,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+// Kiểm tra sức khỏe cho Docker và hệ thống giám sát: /health (ứng dụng chạy) và /health/db (kết nối được database)
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health/db", async (AppDbContext db) =>
+    await db.Database.CanConnectAsync() ? Results.Ok(new { status = "ok" }) : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
+
 // ---- Tạo tài khoản admin lần đầu
 using (var scope = app.Services.CreateScope())
 {
@@ -91,16 +111,25 @@ using (var scope = app.Services.CreateScope())
         {
             var username = (builder.Configuration["Seed:AdminUsername"] ?? "admin").ToLowerInvariant();
             var password = builder.Configuration["Seed:AdminPassword"] ?? "Admin@123";
-            db.AppUsers.Add(new AppUser
+            if (!app.Environment.IsDevelopment() && (password == "Admin@123" || password.Length < 10 || password.Contains("ĐIỀN")))
             {
-                Username = username,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-                FullName = "Quản trị viên",
-                Role = "admin",
-                CreatedAt = DateTime.UtcNow
-            });
-            await db.SaveChangesAsync();
-            app.Logger.LogWarning("Đã tạo tài khoản admin '{User}'. Hãy đổi mật khẩu sau khi đăng nhập!", username);
+                // chạy thật mà mật khẩu còn yếu hoặc là giá trị mẫu: không tạo tài khoản
+                app.Logger.LogCritical("Seed:AdminPassword quá yếu hoặc còn là giá trị mẫu nên KHÔNG tạo tài khoản admin. " +
+                                       "Đặt mật khẩu từ 10 ký tự rồi chạy lại.");
+            }
+            else
+            {
+                db.AppUsers.Add(new AppUser
+                {
+                    Username = username,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+                    FullName = "Quản trị viên",
+                    Role = "admin",
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+                app.Logger.LogWarning("Đã tạo tài khoản admin '{User}'. Hãy đổi mật khẩu sau khi đăng nhập!", username);
+            }
         }
     }
     catch (Exception ex)
