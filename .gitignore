@@ -1,0 +1,19 @@
+# Công cụ và bản build
+node_modules/
+dist/
+bin/
+obj/
+.vs/
+*.user
+*.log
+
+# Bí mật và dữ liệu thật: KHÔNG đưa lên GitHub
+.env
+.env.*
+!.env.example
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+uploads/
+*.bak
+*.dump

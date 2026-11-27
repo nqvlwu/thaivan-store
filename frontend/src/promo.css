@@ -1,0 +1,185 @@
+/* =====================================================================
+   Quảng cáo trên trang chủ, mã giảm giá, chân trang, trang quản lý banner/voucher
+   ===================================================================== */
+.theme-red { background: var(--red-600); color: #fff; }
+.theme-dark { background: var(--slate-900); color: #fff; }
+.theme-steel { background: var(--steel-100); color: var(--text); }
+
+/* ---------- Thanh thông báo ---------- */
+.ann-bar { position: relative; display: flex; align-items: center; justify-content: center; padding: 9px 44px; font-size: 13.5px; font-weight: 500; }
+.ann-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; text-align: center; }
+.ann-link { color: inherit; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.ann-close { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: inherit; opacity: .8; cursor: pointer; }
+.ann-close:hover { opacity: 1; background: rgba(255,255,255,.15); }
+.theme-steel .ann-close:hover { background: rgba(0,0,0,.08); }
+
+/* ---------- Banner lớn: chỉ có hình, tỉ lệ 4:1, tự trượt ---------- */
+.hero-wrap { position: relative; margin-bottom: 20px; overflow: hidden; border-radius: 16px; background: var(--steel-100); }
+.hero-track { display: flex; }
+.hero-track.anim { transition: transform .65s cubic-bezier(.4, 0, .2, 1); }
+/* luôn trượt, kể cả khi Windows tắt "Animation effects" (quy tắc chung của trang sẽ tắt mọi hiệu ứng) */
+@media (prefers-reduced-motion: reduce) { .hero-track.anim { transition: transform .65s cubic-bezier(.4, 0, .2, 1) !important; } }
+.hero-item { position: relative; flex: 0 0 100%; min-width: 0; aspect-ratio: 4 / 1; }
+.hero-item img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.hero-link { display: block; width: 100%; height: 100%; }
+.hero-link:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+/* nút trước/sau chỉ hiện khi rê chuột vào banner */
+.hs-nav { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: var(--text); box-shadow: 0 2px 10px rgba(15,20,26,.3); opacity: 0; transform: translateY(-50%); transition: opacity .2s; cursor: pointer; }
+.hs-nav.prev { left: 14px; } .hs-nav.next { right: 14px; }
+.hero-wrap:hover .hs-nav, .hs-nav:focus-visible { opacity: 1; }
+.hs-nav:hover { background: #fff; }
+.hs-dots { position: absolute; left: 50%; bottom: 12px; z-index: 2; display: flex; gap: 8px; padding: 6px 10px; border-radius: 99px; background: rgba(15,20,26,.32); transform: translateX(-50%); }
+.hs-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.6); cursor: pointer; transition: width .25s, background .25s; }
+.hs-dots button.on { width: 24px; background: #fff; }
+
+/* banner chữ: dùng khi chưa có ảnh và làm banner mặc định */
+.hero-text { position: relative; display: flex; align-items: center; height: 100%; padding: 0 clamp(24px, 5vw, 64px); overflow: hidden; }
+.ht-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ht-body h2 { max-width: 640px; font-size: clamp(22px, 3.2vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+.ht-body p { max-width: 520px; font-size: clamp(14px, 1.4vw, 17px); opacity: .9; }
+.hs-btn { display: inline-flex; align-items: center; height: 42px; padding: 0 22px; margin-top: 4px; border-radius: 8px; background: #fff; color: var(--red-700); font-weight: 700; text-decoration: none; }
+.theme-dark .hs-btn { color: var(--slate-900); }
+.theme-steel .hs-btn { background: var(--red-600); color: #fff; }
+.hs-btn:hover { filter: brightness(.95); }
+.hs-nut { position: absolute; right: -60px; top: 50%; width: 520px; height: 520px; transform: translateY(-50%); fill: none; stroke: rgba(255,255,255,.2); stroke-width: 2; }
+.theme-steel .hs-nut { stroke: rgba(31,39,48,.15); }
+
+/* ---------- Ô ưu đãi nhỏ ---------- */
+.promo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; margin-bottom: 20px; }
+.promo-tile { position: relative; display: flex; align-items: stretch; justify-content: space-between; min-height: 112px; overflow: hidden; border-radius: 12px; color: inherit; text-decoration: none; transition: transform .15s; }
+a.promo-tile:hover { transform: translateY(-2px); }
+.pt-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 18px; }
+.pt-text strong { font-size: 16px; line-height: 1.3; }
+.pt-text span { font-size: 13px; opacity: .88; }
+.pt-text em { margin-top: 4px; font-style: normal; font-weight: 700; font-size: 13px; text-decoration: underline; }
+.promo-tile img { width: 42%; max-width: 130px; object-fit: cover; }
+
+/* ---------- Cam kết phục vụ ---------- */
+.trust-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 24px; padding: 16px 20px; background: #fff; border: 1px solid var(--steel-200); border-radius: 12px; }
+.trust-item { display: flex; align-items: center; gap: 12px; }
+.trust-icon { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 10px; background: var(--red-50); color: var(--red-600); }
+
+/* ---------- Mã giảm giá ---------- */
+.sec-title { margin: 8px 0 14px; font-size: 20px; letter-spacing: -0.01em; }
+.voucher-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-bottom: 28px; }
+.voucher-card { display: flex; overflow: hidden; background: #fff; border: 1px solid var(--steel-200); border-radius: 12px; }
+.vc-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 104px; padding: 12px 8px; background: var(--red-600); color: #fff; text-align: center; font-size: 14px; line-height: 1.25; flex-shrink: 0; }
+.vc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-width: 0; }
+.vc-desc { font-weight: 600; }
+.vc-cond { font-size: 12.5px; color: var(--steel-600); }
+.vc-code { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 2px; }
+.vc-code .link-btn { white-space: nowrap; }
+.vc-code code { padding: 2px 8px; border: 1px dashed var(--steel-400); border-radius: 6px; background: var(--steel-50); font-weight: 700; letter-spacing: .04em; }
+
+/* ---------- Danh sách sản phẩm trên trang chủ ---------- */
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
+.sec-head .sec-title { margin: 0; }
+.best-grid { margin-bottom: 28px; }
+
+/* ---------- Chân trang ---------- */
+.store-footer-in { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; align-items: start; }
+.footer-col h4 { margin: 0 0 10px; font-size: 14px; }
+.footer-col a, .footer-col button.link-btn { display: block; margin-bottom: 6px; color: var(--steel-600); text-decoration: none; font-size: 14px; text-align: left; }
+.footer-col a:hover { color: var(--red-600); text-decoration: underline; }
+.footer-copy { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--steel-200); font-size: 13px; color: var(--steel-500); }
+
+/* ---------- Mã giảm giá ở trang đặt hàng ---------- */
+.voucher-input { display: flex; gap: 8px; }
+.voucher-input input { flex: 1; text-transform: uppercase; }
+.voucher-applied { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid #A7D7B8; border-radius: 8px; background: var(--green-bg); }
+.voucher-applied .va-right { display: flex; flex-direction: column; align-items: flex-end; font-weight: 700; color: var(--green); }
+.voucher-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px dashed var(--red-500); border-radius: 8px; background: var(--red-50); color: var(--red-700); font-weight: 600; cursor: pointer; }
+.chip-btn:hover { background: var(--red-100); }
+
+/* ---------- Trang quản lý: mã giảm giá, quảng cáo ---------- */
+.promo-admin-thumb { width: 72px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--steel-100); color: var(--steel-400); flex-shrink: 0; }
+.promo-admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.banner-row { display: flex; align-items: center; gap: 12px; }
+.upload-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.upload-preview { width: 160px; height: 96px; overflow: hidden; border-radius: 8px; background: var(--steel-100); display: grid; place-items: center; color: var(--steel-400); }
+.upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 760px) {
+  .hs-nav { display: none; }
+  .hs-nut { display: none; }
+}
+
+/* ---------- Công cụ chỉnh ảnh banner (trang quản lý) ---------- */
+.promo-admin-thumb.wide { width: 176px; }
+.maker-tabs { display: inline-flex; padding: 3px; gap: 3px; border-radius: 10px; background: var(--steel-100); align-self: flex-start; }
+.maker-tabs button { height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--steel-600); font-weight: 600; cursor: pointer; }
+.maker-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(15,20,26,.15); }
+.maker-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.maker-thumbs button { width: 64px; height: 64px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: var(--steel-100); cursor: pointer; }
+.maker-thumbs button.on { border-color: var(--red-600); }
+.maker-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.maker-fit { display: flex; flex-direction: column; gap: 8px; }
+.maker-preview canvas, .maker-preview img { display: block; width: 100%; aspect-ratio: 4 / 1; object-fit: cover; border-radius: 10px; background: var(--steel-100); }
+.maker-preview p { margin-top: 6px; }
+
+/* =====================================================================
+   Điện thoại: giữ nguyên cách sắp xếp như máy tính (banner không cắt, thanh cam kết 3 ô, mã giảm giá,
+   ô ưu đãi và dải sản phẩm bán chạy cùng nằm trên một hàng), chỉ thu nhỏ chữ và khoảng cách cho vừa màn hình
+   ===================================================================== */
+@media (max-width: 760px) {
+  .sec-title { margin: 4px 0 8px; font-size: 16px; }
+
+  /* banner lớn: hiện trọn ảnh 4:1, thu nhỏ theo bề rộng màn hình */
+  .hero-wrap { margin-bottom: 12px; border-radius: 10px; }
+  .hs-dots { bottom: 4px; gap: 5px; padding: 3px 7px; }
+  .hs-dots button { width: 5px; height: 5px; }
+  .hs-dots button.on { width: 14px; }
+  .hero-text { padding: 0 16px; }
+  .ht-body { gap: 4px; }
+  .ht-body h2 { font-size: 15px; }
+  .ht-body p { display: none; }
+  .hs-btn { height: 26px; padding: 0 12px; margin-top: 0; font-size: 11px; }
+
+  /* thanh cam kết: 3 ô một hàng, biểu tượng ở trên, chữ ở dưới */
+  .trust-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; padding: 10px 6px; border-radius: 10px; }
+  .trust-item { flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+  .trust-icon { width: 30px; height: 30px; border-radius: 8px; }
+  .trust-icon svg { width: 16px; height: 16px; }
+  .trust-item strong { font-size: 10.5px; line-height: 1.25; }
+  .trust-item .small { font-size: 9px; line-height: 1.3; }
+
+  /* ô ưu đãi nhỏ: các ô chia đều trên một hàng */
+  .promo-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 6px; margin-bottom: 12px; }
+  .promo-tile { min-height: 62px; border-radius: 8px; }
+  .pt-text { gap: 2px; padding: 7px 8px; }
+  .pt-text strong { font-size: 10.5px; line-height: 1.25; }
+  .pt-text span { font-size: 9px; }
+  .pt-text em { margin-top: 1px; font-size: 9px; }
+  .promo-tile img { width: 32%; max-width: 52px; }
+
+  /* mã giảm giá: hai thẻ cạnh nhau trên một hàng */
+  .voucher-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .voucher-card { border-radius: 8px; }
+  .vc-left { width: 50px; gap: 3px; padding: 6px 3px; font-size: 9.5px; }
+  .vc-left svg { width: 14px; height: 14px; }
+  .vc-body { gap: 2px; padding: 6px 7px; }
+  .vc-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 10px; line-height: 1.3; }
+  .vc-cond { font-size: 8.5px; line-height: 1.3; }
+  .vc-code { gap: 2px 6px; margin-top: 1px; }
+  .vc-code code { padding: 1px 4px; font-size: 8.5px; letter-spacing: 0; }
+  .vc-code .link-btn { font-size: 9px; }
+  .vc-code .link-btn svg { width: 10px; height: 10px; }
+
+  /* dải sản phẩm bán chạy: 4 thẻ một hàng như máy tính */
+  .pgrid.best-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
+  .best-grid .pcard { border-radius: 8px; }
+  .best-grid .pcard-body { gap: 2px; padding: 5px 5px 6px; }
+  .best-grid .pcard-cat { display: none; }
+  .best-grid .pcard-body h3 { min-height: 0; font-size: 9px; line-height: 1.3; }
+  .best-grid .pcard-price { margin-top: 1px; font-size: 9px; }
+  .best-grid .soldout { left: 4px; top: 4px; padding: 1px 6px; font-size: 8px; }
+
+  /* chân trang: 3 cột như máy tính */
+  .store-footer-in { grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; }
+  .footer-col h4 { margin-bottom: 6px; font-size: 11px; }
+  .footer-col a, .footer-col button.link-btn { margin-bottom: 3px; font-size: 10px; }
+  .footer-col p, .footer-col .small { font-size: 9.5px; line-height: 1.4; }
+  .footer-col .brand-mark, .footer-col svg { max-width: 100%; }
+  .footer-copy { padding-top: 10px; font-size: 10px; }
+}

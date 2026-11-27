@@ -1,0 +1,33 @@
+/* ---------- Thanh toán: chọn hình thức, mã QR ---------- */
+.pay-badge { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; font-size: 10px; font-weight: 800; line-height: 1.1; text-align: center; white-space: pre-line; }
+.radio-card.pay-card { align-items: center; gap: 12px; }
+.pay-card .pay-badge { width: 40px; height: 40px; }
+
+.pay-panel { margin-top: 20px; padding: 18px; border: 1px solid var(--steel-200); border-radius: 14px; background: #fff; text-align: left; }
+.pay-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pay-head h3 { margin: 0 0 2px; font-size: 16px; }
+.pay-body { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; justify-content: center; }
+.pay-qr { flex: 0 0 auto; padding: 8px; border: 1px solid var(--steel-200); border-radius: 12px; background: #fff; }
+.qr-img { display: block; width: 230px; height: 230px; max-width: 100%; object-fit: contain; }
+.qr-loading { background: var(--steel-100); border-radius: 8px; }
+.pay-info { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label copy" "value copy"; align-items: center; column-gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--steel-100); font-size: 14px; }
+.pay-row > span:first-child { grid-area: label; font-size: 12px; }
+.pay-row > strong { grid-area: value; overflow-wrap: anywhere; }
+.pay-row > button, .pay-row > span:last-child { grid-area: copy; }
+.pay-note { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--steel-50); white-space: pre-line; font-size: 13.5px; }
+.pay-panel > .small { margin-top: 12px; }
+
+/* trang cài đặt thanh toán (quản lý) */
+.pay-admin-card { margin-bottom: 20px; }
+.pay-admin-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pay-admin-head h3 { margin: 0; }
+.pay-admin-head .grow { flex: 1; }
+.pay-qr-admin { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pay-qr-admin .thumb { width: 120px; height: 120px; overflow: hidden; border: 1px solid var(--steel-200); border-radius: 10px; background: var(--steel-50); display: grid; place-items: center; color: var(--steel-400); }
+.pay-qr-admin .thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+@media (max-width: 760px) {
+  .pay-panel { padding: 14px; }
+  .pay-row { font-size: 13px; }
+}

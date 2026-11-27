@@ -1,0 +1,190 @@
+/* =====================================================================
+   Đăng nhập mạng xã hội, bong bóng chat, hộp thư chat của nhân viên
+   ===================================================================== */
+
+/* ---------- Đăng nhập / đăng ký ---------- */
+.auth-fields { display: flex; flex-direction: column; gap: 16px; }
+.hint { font-size: 12.5px; color: var(--steel-500); font-weight: 400; }
+.hint.ok { color: var(--green); }
+.hint.bad { color: var(--red-600); }
+
+.social { display: flex; flex-direction: column; gap: 10px; }
+.g-slot { min-height: 44px; display: flex; justify-content: center; }
+.fb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 44px; border: 0; border-radius: 4px; background: #1877F2; color: #fff;
+  font-weight: 500; font-size: 14px; cursor: pointer;
+}
+.fb-btn:hover:not(:disabled) { background: #166FE5; }
+.fb-btn:disabled { opacity: .6; cursor: not-allowed; }
+.fb-logo {
+  width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #1877F2;
+  display: grid; place-items: center; font-weight: 800; font-size: 16px; line-height: 1;
+}
+.divider { display: flex; align-items: center; gap: 12px; margin-top: 4px; color: var(--steel-500); font-size: 13px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--steel-200); }
+
+/* ---------- Tin nhắn (dùng chung cho khung chat và hộp thư) ---------- */
+.msg { display: flex; flex-direction: column; max-width: 82%; margin-bottom: 10px; }
+.msg.mine { align-self: flex-end; align-items: flex-end; }
+.msg.theirs { align-self: flex-start; align-items: flex-start; }
+.bubble { padding: 9px 13px; border-radius: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.mine .bubble { background: var(--red-600); color: #fff; border-bottom-right-radius: 4px; }
+.msg.theirs .bubble { background: var(--steel-100); color: var(--text); border-bottom-left-radius: 4px; }
+.msg .time { margin-top: 3px; font-size: 11.5px; color: var(--steel-500); }
+
+/* ---------- Bong bóng chat của khách ---------- */
+.chat-bubble {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60;
+  width: 58px; height: 58px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--red-600); color: #fff; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(168,20,27,.4); transition: transform .15s, background .15s;
+}
+.chat-bubble:hover { background: var(--red-700); transform: scale(1.05); }
+.chat-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 99px; background: var(--slate-900); color: #fff; font-size: 12px; font-weight: 700;
+  display: grid; place-items: center; border: 2px solid #fff;
+}
+.chat-panel {
+  position: fixed; right: 20px; bottom: 92px; z-index: 61;
+  width: 370px; max-width: calc(100vw - 24px); height: min(560px, calc(100vh - 120px));
+  display: flex; flex-direction: column; background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 16px 48px rgba(15,20,26,.28); animation: pop .15s ease-out;
+}
+.chat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 14px 10px 14px 18px; background: var(--slate-900); color: #fff; }
+.chat-head strong { display: block; font-size: 15px; }
+.chat-head span { font-size: 12.5px; color: #B8C0CB; }
+.chat-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; background: var(--steel-50); }
+.chat-hint { margin: auto 0; text-align: center; color: var(--steel-500); padding: 0 12px; }
+.chat-start { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--steel-200); background: #fff; }
+.chat-input input { flex: 1; }
+.chat-err { margin: 0 10px 8px; padding: 7px 10px; }
+.chat-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 10px 16px; border-top: 1px solid var(--steel-200); background: #fff; }
+.chat-links a { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; text-decoration: none; }
+.chat-links a:hover { text-decoration: underline; }
+body .toasts { bottom: 92px; }
+
+/* ---------- Hộp thư chat của nhân viên ---------- */
+.chat-admin {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr);
+  height: calc(100vh - 190px); min-height: 460px;
+  background: #fff; border: 1px solid var(--steel-200); border-radius: 12px; overflow: hidden;
+}
+.conv-list { border-right: 1px solid var(--steel-200); overflow-y: auto; }
+.conv { display: block; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--steel-100); background: #fff; text-align: left; cursor: pointer; }
+.conv:hover { background: var(--steel-50); }
+.conv.on { background: var(--red-50); }
+.conv-top, .conv-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.conv-name { font-weight: 600; }
+.conv-prev { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--steel-600); font-size: 13px; }
+.conv-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--red-600); color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; flex-shrink: 0; }
+.conv-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; color: var(--steel-500); text-align: center; }
+.conv-empty svg { color: var(--steel-300); }
+.thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.thread-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--steel-200); }
+.thread-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; background: var(--steel-50); }
+.thread-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--steel-200); }
+.thread-input input { flex: 1; }
+.back-btn { display: none; margin-right: 10px; }
+
+.nav-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--red-500); color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+
+@media (max-width: 900px) {
+  .chat-admin { grid-template-columns: 1fr; height: calc(100vh - 150px); }
+  .chat-admin.has-sel .conv-list { display: none; }
+  .chat-admin:not(.has-sel) .thread { display: none; }
+  .back-btn { display: inline; }
+}
+@media (max-width: 480px) {
+  .chat-panel { right: 12px; left: 12px; width: auto; bottom: 86px; }
+  .chat-bubble { right: 14px; bottom: 14px; }
+}
+
+/* ---------- Dấu * bắt buộc, khoảng cách trang đăng nhập ---------- */
+.req { margin-left: 2px; color: var(--red-600); font-weight: 700; }
+.auth .auth-form { padding: 32px 32px 64px; }
+.auth-fields .field input { width: 100%; }
+
+/* ---------- Nút "Tiếp tục với Google" (kiểu giống nút Facebook, không hiện email) ---------- */
+.g-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 44px; border: 1px solid #dadce0; border-radius: 4px; background: #fff;
+  color: #3c4043; font-weight: 500; font-size: 14px; cursor: pointer;
+}
+.g-btn:hover:not(:disabled) { background: #f8f9fa; border-color: #c6cacf; }
+.g-btn:disabled { opacity: .6; cursor: not-allowed; }
+.g-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- Trợ lý tự động ---------- */
+.msg.bot .bubble { background: #EEF3FF; color: #1E3A8A; border: 1px solid #D5E0FB; }
+.msg .bubble .chat-link { color: inherit; font-weight: 700; text-decoration: underline; }
+.quick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.quick-chip { height: 34px; padding: 0 12px; border: 1px solid var(--red-500); border-radius: 99px; background: #fff; color: var(--red-700); font-weight: 600; cursor: pointer; }
+.quick-chip:hover { background: var(--red-50); }
+.bot-test { display: flex; gap: 8px; }
+.bot-test input { flex: 1; }
+.bot-reply { margin-top: 12px; padding: 12px 14px; border: 1px solid #D5E0FB; border-radius: 10px; background: #EEF3FF; color: #1E3A8A; white-space: pre-wrap; line-height: 1.5; }
+.bot-ideas { margin: 8px 0 0; padding-left: 18px; color: var(--steel-600); font-size: 13.5px; line-height: 1.7; }
+
+/* =====================================================================
+   Khung chat kiểu Messenger: hiệu ứng bật mở, đang gõ, thẻ sản phẩm
+   ===================================================================== */
+@keyframes chat-open { from { opacity: 0; transform: translateY(14px) scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes chat-close { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(14px) scale(.55); } }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dot-wave { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-6px); opacity: 1; } }
+@keyframes badge-pop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes bubble-bounce { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-10px); } 50% { transform: translateY(0); } 70% { transform: translateY(-4px); } }
+
+/* cửa sổ bật ra từ góc bong bóng (có chút nảy), đóng lại thu về bong bóng */
+.chat-panel { transform-origin: bottom right; animation: chat-open .3s cubic-bezier(.2, .9, .3, 1.2) both; height: min(560px, calc(100vh - 120px)); }
+.chat-panel.closing { animation: chat-close .17s ease-in both; }
+
+/* bong bóng: biểu tượng chat xoay thành dấu X khi mở */
+.chat-bubble .ic { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .28s cubic-bezier(.2, .9, .3, 1.2), opacity .2s; }
+.chat-bubble .ic.off { opacity: 0; transform: rotate(-90deg) scale(.4); }
+.chat-bubble .ic.ic-x.off { transform: rotate(90deg) scale(.4); }
+.chat-bubble.bounce { animation: bubble-bounce 1.2s ease 3; }
+.chat-badge { animation: badge-pop .3s cubic-bezier(.2, .9, .3, 1.2); }
+
+/* đầu cửa sổ gọn một dòng, có ảnh đại diện và chấm "đang hoạt động" */
+.chat-head { align-items: center; gap: 12px; padding: 12px 8px 12px 14px; }
+.chat-avatar { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--red-600); }
+.chat-title { flex: 1; min-width: 0; }
+.chat-title strong { display: block; font-size: 15px; line-height: 1.2; }
+.chat-title span { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #B8C0CB; }
+.online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 2px rgba(74,222,128,.25); }
+
+/* mỗi tin nhắn một hàng, bên trái có ảnh đại diện nhỏ của trợ lý hoặc nhân viên */
+.msg-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; animation: msg-in .22s ease-out; }
+.msg-row.mine { justify-content: flex-end; }
+.msg-row .msg { margin-bottom: 0; max-width: 82%; }
+.msg-row .msg.wide { width: calc(100% - 40px); max-width: calc(100% - 40px); }
+.msg-avatar { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; }
+.msg-avatar.bot { background: #E3EAFF; color: #1E3A8A; }
+.msg-avatar.staff { background: var(--red-50); color: var(--red-600); }
+
+/* đang gõ: ba chấm nhún lần lượt */
+.msg.typing .bubble { display: inline-flex; align-items: center; padding: 12px 14px; }
+.dots { display: inline-flex; align-items: center; gap: 4px; height: 10px; }
+.dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: #1E3A8A; animation: dot-wave 1.15s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .16s; }
+.dots i:nth-child(3) { animation-delay: .32s; }
+
+/* thẻ sản phẩm trong tin nhắn: hình + tên + giá, bấm vào mở trang sản phẩm */
+.chat-text { display: block; white-space: pre-wrap; }
+.chat-cards { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.chat-card { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #D5E0FB; border-radius: 12px; background: #fff; color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.chat-card:hover { border-color: var(--red-500); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,20,26,.1); }
+.chat-card img, .cc-noimg { flex-shrink: 0; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--steel-100); }
+.cc-noimg { display: grid; place-items: center; color: var(--steel-400); }
+.cc-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cc-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.cc-price { font-size: 13px; font-weight: 700; color: var(--red-600); }
+.cc-stock { font-size: 12px; font-weight: 500; color: var(--green); }
+.cc-stock.out { color: var(--red-600); }
+
+@media (max-width: 480px) { .chat-panel { height: min(560px, calc(100vh - 110px)); } }
+.chat-head .chat-avatar { color: var(--red-600); font-size: inherit; }

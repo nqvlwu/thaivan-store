@@ -1,0 +1,27 @@
+/* Phí vận chuyển: trang quản lý, sửa phí trong đơn, chọn khu vực khi đặt hàng */
+.ship-edit { display: inline-flex; align-items: center; gap: 6px; }
+.ship-edit input { width: 120px; height: 32px; text-align: right; }
+
+.zone-table td { vertical-align: top; }
+.zone-fee { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.zone-fee input { width: 130px; text-align: right; }
+.zone-provinces { color: var(--steel-600); font-size: 13px; line-height: 1.5; max-width: 520px; }
+.zone-note { display: flex; gap: 8px; margin-bottom: 16px; }
+
+.area-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.fee-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; background: var(--steel-50); font-weight: 500; }
+.fee-line strong { color: var(--red-600); }
+@media (max-width: 640px) { .area-cards { grid-template-columns: 1fr; } }
+
+/* ---------- Sổ địa chỉ ---------- */
+.addr-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 28px 0 14px; }
+.addr-head h2 { margin: 0; font-size: 18px; }
+.addr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
+.addr-card { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.addr-name { font-weight: 600; }
+.addr-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+.badge.default { background: var(--red-50); color: var(--red-700); border: 1px solid var(--red-100); }
+.addr-pick { display: flex; flex-direction: column; gap: 10px; }
+
+/* giá tiền không bị ngắt giữa số và ký hiệu đồng */
+.fee-line strong, .sum-row > :last-child { white-space: nowrap; }
