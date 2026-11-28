@@ -20,6 +20,20 @@ function loadScript(src: string): Promise<void> {
   return loaders[src]
 }
 
+let fbPromise: Promise<void> | null = null
+function loadFacebook(appId: string): Promise<void> {
+  if (!fbPromise) {
+    fbPromise = new Promise<void>((resolve, reject) => {
+      window.fbAsyncInit = () => {
+        window.FB.init({ appId, cookie: false, xfbml: false, version: 'v24.0' })
+        resolve()
+      }
+      loadScript('https://connect.facebook.net/vi_VN/sdk.js').catch(e => { fbPromise = null; reject(e) })
+    })
+  }
+  return fbPromise
+}
+
 /** Logo "G" của Google (theo hướng dẫn thương hiệu của Google) */
 function GoogleLogo() {
   return (
@@ -85,20 +99,25 @@ export default function SocialLogin({ onDone, label = 'hoặc tiếp tục với
     googleClient.current?.requestAccessToken({ prompt: 'select_account' })
   }
 
-  // Facebook: tải sẵn SDK để bấm là mở được cửa sổ đăng nhập ngay
+  // Facebook: tải SDK một lần duy nhất; nút chỉ sáng khi FB.init đã chạy xong
   useEffect(() => {
     const appId = cfg?.facebookAppId
     if (!appId) return
-    const init = () => { window.FB.init({ appId, cookie: false, xfbml: false, version: 'v24.0' }); setFbReady(true) }
-    if (window.FB) init()
-    else {
-      window.fbAsyncInit = init
-      loadScript('https://connect.facebook.net/vi_VN/sdk.js').catch(() => setError('Không tải được đăng nhập Facebook. Kiểm tra kết nối mạng.'))
-    }
+    let cancelled = false
+    loadFacebook(appId).then(() => { if (!cancelled) setFbReady(true) })
+      .catch(() => { if (!cancelled) setError('Không tải được đăng nhập Facebook. Kiểm tra kết nối mạng hoặc tiện ích chặn quảng cáo.') })
+    return () => { cancelled = true }
   }, [cfg?.facebookAppId])
 
   function facebookLogin() {
     if (!window.FB) return
+    // Facebook từ chối mở cửa sổ đăng nhập trên trang http:// (trừ localhost khi app đang ở chế độ phát triển) -> báo rõ cho người dùng
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    if (window.location.protocol !== 'https:' && !isLocal) {
+      setError('Đăng nhập Facebook chỉ hoạt động khi website chạy HTTPS (địa chỉ bắt đầu bằng https://). Hiện bạn đang mở bằng ' + window.location.origin + '.')
+      return
+    }
+    setError('')
     window.FB.login((resp: { authResponse?: { accessToken: string } }) => {
       if (resp.authResponse?.accessToken) void finishRef.current('/auth/facebook', { accessToken: resp.authResponse.accessToken })
       else setError('Chưa đăng nhập được bằng Facebook. Nếu cửa sổ Facebook báo lỗi, cần kiểm tra cài đặt ứng dụng trên Facebook.')
