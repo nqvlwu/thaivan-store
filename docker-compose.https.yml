@@ -1,0 +1,33 @@
+# Lớp HTTPS tự động (Caddy) đặt phía trước web. Dùng khi đã có tên miền trỏ về máy chủ.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+#
+# Cần trong file .env:
+#   DOMAIN=shop.example.com
+#   PUBLIC_URL=https://shop.example.com
+# Máy chủ phải mở cổng 80 và 443; tên miền (bản ghi A) phải trỏ về IP máy chủ.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      DOMAIN: ${DOMAIN:?Hãy đặt DOMAIN (ví dụ shop.example.com) trong file .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # giữ chứng chỉ HTTPS, đừng xóa
+      - caddy_config:/config
+
+  # web không còn mở cổng 8080 ra ngoài: mọi truy cập đều đi qua HTTPS của Caddy
+  web:
+    ports: !reset []
+
+volumes:
+  caddy_data:
+  caddy_config:
